@@ -134,19 +134,22 @@ export default function Home() {
     <div className={dark ? "br dark" : "br"}>
       <style>{css}</style>
 
-      <nav>
-        <strong>▲ BriefReady</strong>
-        <span>
+      <nav className="bar">
+        <div className="links">
           <a href="#tool">Try it</a>
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
+        </div>
+        <a className="brand" href="#top">Brief<em>Ready</em></a>
+        <div className="side">
           <button className="theme" aria-pressed={dark} onClick={() => setDark(!dark)}>
             {dark ? "☀ Light" : "☾ Dark"}
           </button>
-        </span>
+          <a className="start" href="#tool">Start a brief</a>
+        </div>
       </nav>
 
-      <header>
+      <header id="top">
         <div className="hero">
           <div>
             <h1>Clarify it before you build it.</h1>
@@ -310,19 +313,34 @@ export default function Home() {
         <p>Neither is wrong, because neither was said. Asking first is cheaper than building twice.</p>
       </article>
 
-      <footer>
-        <div className="foot-cta">
-          <h2>Got a messy message from a client?</h2>
-          <a className="cta" href="#tool">Turn it into a brief</a>
+      <footer className="site">
+        <div className="cols">
+          <div>
+            <span className="brand">Brief<em>Ready</em></span>
+            <p>Turns a messy client message into a clear, editable brief. It shows what is confirmed and what still needs an answer.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <a href="#tool">Try it</a>
+            <a href="#how">How it works</a>
+            <a href="#features">Features</a>
+          </div>
+          <div>
+            <h4>Team VELTRIX</h4>
+            <p><i>AY</i>Abhinav Yadav<br /><small>Backend and AI</small></p>
+            <p><i>KJ</i>Khushi Jaiswal<br /><small>Frontend</small></p>
+            <p><i>VC</i>Vicky Chidar<br /><small>Testing and documents</small></p>
+          </div>
+          <div>
+            <h4>Project</h4>
+            <a href="https://github.com/Khushijaiswal-hub/Briefready">Source code</a>
+            <p>Next.js, FastAPI and Gemini</p>
+            <p>Built for HackTheFuture</p>
+          </div>
         </div>
-        <div className="team">
-          <div><b>Abhinav Yadav</b><span>Backend and AI</span></div>
-          <div><b>Khushi Jaiswal</b><span>Frontend</span></div>
-          <div><b>Vicky Chidar</b><span>Testing and documentation</span></div>
-        </div>
-        <div className="foot-end">
-          <span>BriefReady by Team VELTRIX</span>
-          <a href="https://github.com/Khushijaiswal-hub/Briefready">View the code on GitHub</a>
+        <div className="base">
+          <span>© 2026 Team VELTRIX</span>
+          <a href="#top">Back to top ↑</a>
         </div>
       </footer>
     </div>
@@ -330,7 +348,7 @@ export default function Home() {
 }
 
 const css = `
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;1,400&family=Manrope:wght@400;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Fraunces:ital,wght@0,500;1,400&family=Manrope:wght@400;600;700&display=swap");
 body { margin: 0; background: #F6F0EC; }
 .br { font-family: Manrope, system-ui, sans-serif; color: #2E2233; background: #F6F0EC; min-height: 100vh; }
 .br * { box-sizing: border-box; }
@@ -371,7 +389,6 @@ body { margin: 0; background: #F6F0EC; }
 .br .how article:nth-child(2) { background: #D5E1CD; }
 .br .how article:nth-child(3) { background: #EFDFB8; }
 .br h3 { font-size: 18px; margin: 0; }
-.br footer { font-size: 14px; }
 html { scroll-behavior: smooth; }
 .br nav { position: sticky; top: 0; z-index: 5; }
 .br header { text-align: left; }
@@ -406,16 +423,6 @@ html { scroll-behavior: smooth; }
 .br .samples span { font-size: 14px; font-weight: 700; }
 .br .samples button { min-height: 36px; padding: 0 16px; background: #EFE4F0; border-color: #EFE4F0; }
 .br .samples small { margin-left: auto; }
-.br footer { display: block; padding: 64px 24px 28px; border-radius: 40px 40px 0 0; background: radial-gradient(circle at 80% 10%, #5B3E55 0, transparent 40%), #2E2233; }
-.br .foot-cta { text-align: center; }
-.br .foot-cta h2 { font-size: clamp(28px, 4vw, 44px); margin: 0; }
-.br .team { max-width: 900px; margin: 48px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; text-align: center; color: #2E2233; }
-.br .team div { padding: 26px 16px; background: #D5E1CD; border-radius: 60px 60px 16px 16px; }
-.br .team div:nth-child(2) { background: #EBCBCD; border-radius: 50px 8px; }
-.br .team div:nth-child(3) { background: #EFDFB8; border-radius: 16px 16px 60px 60px; }
-.br .team b { display: block; font: 500 22px Fraunces, Georgia, serif; }
-.br .foot-end { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid #5B4A61; padding-top: 20px; color: #D9CAD8; }
-.br .foot-end a { margin: 0; text-decoration: underline; }
 .br { overflow-x: clip; }
 .br header { position: relative; overflow: hidden; }
 .br header::before, .br header::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(230,207,156,.25); pointer-events: none; }
@@ -439,11 +446,6 @@ html { scroll-behavior: smooth; }
 .br.dark textarea, .br.dark .card, .br.dark .task input:not([type]) { background: #2A2130; color: #F1E9EF; border-color: #4A3B52; }
 .br.dark main > label { color: #F6F0EC; }
 .br.dark small { color: #C5B4C4; }
-.br.dark .card.confirmed, .br.dark .how article:nth-child(2) { background: #D5E1CD; color: #2E2233; }
-.br.dark .card.unclear, .br.dark .how article:nth-child(3) { background: #EFDFB8; color: #2E2233; }
-.br.dark .card.missing { background: #EBCBCD; color: #2E2233; }
-.br.dark .how article:nth-child(1) { background: #DDD3EA; }
-.br.dark .card.confirmed small, .br.dark .card.unclear small, .br.dark .card.missing small { color: #5F5063; }
 .br.dark .summary { color: #2E2233; }
 .br.dark button.primary { background: #E6CF9C; border-color: #E6CF9C; color: #2E2233; }
 .br.dark .samples button { color: #2E2233; }
@@ -476,14 +478,30 @@ html { scroll-behavior: smooth; }
 .br.dark button:not(.primary):not(.point), .br.dark .samples button { background: #241D2C; border-color: #514260; color: #F4EEF3; }
 .br.dark .notice { background: #2A2133; color: #F4EEF3; }
 .br.dark .notice.conflict { background: #3A1C24; color: #FFD9DD; border-color: #E09AA4; }
-.br footer { padding: 32px 24px 18px; margin: 0; border-radius: 28px 28px 0 0; }
-.br .foot-cta h2 { font-size: 24px; }
-.br .foot-cta .cta { margin-top: 12px; padding: 9px 20px; font-size: 14px; }
-.br .team { margin: 22px auto; gap: 12px; max-width: 720px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-.br .team div { padding: 12px; font-size: 13px; }
-.br .team div:nth-child(1) { border-radius: 30px 30px 12px 12px; }
-.br .team div:nth-child(2) { border-radius: 28px 6px; }
-.br .team div:nth-child(3) { border-radius: 12px 12px 30px 30px; }
-.br .team b { font-size: 17px; }
-.br .foot-end { padding-top: 12px; font-size: 13px; }
+.br nav.bar { position: sticky; top: 10px; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 0 16px; padding: 10px 14px; border: 1px solid rgba(230,207,156,.35); border-radius: 999px; background: rgba(46,34,51,.92); backdrop-filter: blur(12px); box-shadow: 0 14px 30px -18px rgba(0,0,0,.6); }
+.br header { margin-top: -74px; padding-top: 120px; }
+.br nav.bar a { margin: 0; }
+.br .links, .br .side { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.br .side { justify-content: flex-end; }
+.br .links a { padding: 8px 14px; border-radius: 999px; font-size: 14px; }
+.br .links a:hover { background: rgba(255,255,255,.1); }
+.br .brand { font: 700 32px/1.2 "Dancing Script", cursive; color: #F6F0EC; }
+.br .brand em { font-style: normal; color: #E6CF9C; }
+.br nav.bar .start { padding: 9px 18px; border-radius: 999px; background: #E6CF9C; color: #2E2233; font-weight: 700; font-size: 14px; }
+.br footer.site { display: block; padding: 44px 6vw 18px; border-top: 3px solid #E6CF9C; border-radius: 0; background: #1F1726; color: #D9CAD8; }
+.br .cols { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+.br .cols h4 { margin: 0 0 14px; color: #E6CF9C; font: 500 19px Fraunces, Georgia, serif; }
+.br .cols a { display: block; margin: 0 0 10px; }
+.br .cols p { margin: 0 0 12px; line-height: 1.6; }
+.br .cols small { color: #AA98AC; }
+.br .cols i { float: left; display: grid; place-items: center; width: 36px; height: 36px; margin: 3px 10px 0 0; border-radius: 12px 12px 4px 12px; background: #D5E1CD; color: #2E2233; font: 700 12px Manrope, sans-serif; }
+.br .cols p:nth-of-type(2) i { background: #EBCBCD; border-radius: 50%; }
+.br .cols p:nth-of-type(3) i { background: #EFDFB8; border-radius: 4px 14px; }
+.br .base { max-width: 1040px; margin: 28px auto 0; padding-top: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid #443650; font-size: 13px; }
+.br .base a { margin: 0; }
+@media (max-width: 760px) {
+  .br nav.bar { position: static; grid-template-columns: 1fr; justify-items: center; margin: 0; border-radius: 0 0 24px 24px; }
+  .br .links, .br .side { justify-content: center; }
+  .br header { margin-top: 0; padding-top: 32px; }
+}
 `;
