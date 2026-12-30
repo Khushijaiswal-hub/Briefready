@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 const EXAMPLE =
   "I need a modern website for my bakery with a menu page and a contact form. I'll send the photos. Need it ASAP.";
+
+const EXAMPLES = [
+  { name: "Bakery site", text: EXAMPLE },
+  { name: "Gym with a conflict", text: "I want a one-page site for my gym with separate About and Contact pages. No login. Make it simple, within 2 weeks." },
+  { name: "Very vague", text: "Make me something cool for my business, soon." },
+];
 
 type Label = "confirmed" | "unclear" | "missing";
 type Point = { title: string; label: Label; quote: string | null };
@@ -52,6 +58,17 @@ export default function Home() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
+  const [dark, setDark] = useState(false);
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result) resultRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [result]);
+
+  const lines = drafts.checklist ? drafts.checklist.split("\n") : [];
+  function setLines(next: string[]) {
+    setDrafts({ ...drafts, checklist: next.join("\n") });
+  }
+
   async function analyze() {
     if (!text.trim()) {
       setError("Paste a client request first.");
@@ -89,6 +106,16 @@ export default function Home() {
     }
   }
 
+  function download() {
+    const all = [drafts.brief, "Checklist\n" + drafts.checklist, "Questions\n" + drafts.questions].join("\n\n");
+    const url = URL.createObjectURL(new Blob([all], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "project-brief.txt";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function original() {
     if (!result) return null;
     const source = result.original;
@@ -104,7 +131,7 @@ export default function Home() {
   }
 
   return (
-    <div className="br">
+    <div className={dark ? "br dark" : "br"}>
       <style>{css}</style>
 
       <nav>
@@ -112,12 +139,28 @@ export default function Home() {
         <span>
           <a href="#tool">Try it</a>
           <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <button className="theme" aria-pressed={dark} onClick={() => setDark(!dark)}>
+            {dark ? "☀ Light" : "☾ Dark"}
+          </button>
         </span>
       </nav>
 
       <header>
-        <h1>Clarify it before you build it.</h1>
-        <p>Paste a client&apos;s request. See what is confirmed, what is unclear and what is missing.</p>
+        <div className="hero">
+          <div>
+            <h1>Clarify it before you build it.</h1>
+            <p>Paste a client&apos;s request. See what is confirmed, what is unclear and what is missing.</p>
+            <a className="cta" href="#tool">Try it now</a>
+          </div>
+          <div className="demo" aria-label="Example review">
+            <blockquote>&quot;Need a modern site with a menu page. ASAP.&quot;</blockquote>
+            <span className="confirmed">✓ Menu page</span>
+            <span className="unclear">? &quot;modern&quot;</span>
+            <span className="unclear">? &quot;ASAP&quot;</span>
+            <span className="missing">– Budget</span>
+          </div>
+        </div>
       </header>
 
       <main id="tool">
@@ -130,8 +173,14 @@ export default function Home() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste the message here"
         />
+        <div className="samples">
+          <span>Try one:</span>
+          {EXAMPLES.map((e) => (
+            <button key={e.name} onClick={() => setText(e.text)}>{e.name}</button>
+          ))}
+          <small>{text.length} / 5000</small>
+        </div>
         <div className="actions">
-          <button onClick={() => setText(EXAMPLE)}>Try example</button>
           <button onClick={() => { setText(""); setResult(null); setError(""); }}>Clear</button>
           <button className="primary" onClick={analyze} disabled={loading}>
             {loading ? "Analyzing..." : "Analyze"}
@@ -139,14 +188,37 @@ export default function Home() {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
 
+        {loading && (
+          <div className="loading" role="status"><i /><i /><i /> Reading the request and checking quotes</div>
+        )}
+
         {result && (
-          <>
+          <div ref={resultRef} className="results">
+            {result.points.length > 0 && (() => {
+              const done = result.points.filter((p) => p.label === "confirmed").length;
+              const percent = Math.round((done / result.points.length) * 100);
+              return (
+                <div className="card ready">
+                  <strong>{percent}% confirmed</strong>
+                  <small>{done} of {result.points.length} points found</small>
+                  <progress value={percent} max={100} aria-label="Confirmed points" />
+                </div>
+              );
+            })()}
+            <div className="summary">
+              {GROUPS.map((g) => (
+                <div key={g.label} className={g.label}>
+                  <b>{result.points.filter((p) => p.label === g.label).length}</b>
+                  {g.name}
+                </div>
+              ))}
+            </div>
             {result.mode === "fallback" && (
               <p className="notice">The AI is unavailable, so this used basic keyword rules. Check it carefully.</p>
             )}
             {result.conflicts?.map((c) => (
-              <p key={c.quote_a + c.quote_b} className="notice">
-                <strong>Conflict:</strong> &quot;{c.quote_a}&quot; and &quot;{c.quote_b}&quot;. {c.explanation}
+              <p key={c.quote_a + c.quote_b} className="notice conflict" role="alert">
+                <strong>⚠ Conflict:</strong> &quot;{c.quote_a}&quot; and &quot;{c.quote_b}&quot;. {c.explanation}
               </p>
             ))}
             <div className="split">
@@ -181,17 +253,36 @@ export default function Home() {
                   </button>
                 ))}
               </div>
+              {tab === "checklist" ? (
+                <div>
+                  {lines.map((line, i) => {
+                    const done = line.startsWith("[x]");
+                    const label = line.replace(/^\[[ x]\] ?/, "");
+                    const update = (d: boolean, t: string) =>
+                      setLines(lines.map((l, j) => (j === i ? `[${d ? "x" : " "}] ${t}` : l)));
+                    return (
+                      <div className="task" key={i}>
+                        <input type="checkbox" aria-label={`Done: ${label}`} checked={done} onChange={() => update(!done, label)} />
+                        <input className={done ? "done" : ""} aria-label="Deliverable" value={label} onChange={(e) => update(done, e.target.value)} />
+                      </div>
+                    );
+                  })}
+                  <button onClick={() => setLines([...lines, "[ ] "])}>Add item</button>
+                </div>
+              ) : (
               <textarea
                 aria-label="Editable result"
                 rows={12}
                 value={drafts[tab]}
                 onChange={(e) => setDrafts({ ...drafts, [tab]: e.target.value })}
               />
+              )}
               <div className="actions">
+                <button onClick={download}>Download all</button>
                 <button className="primary" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
               </div>
             </section>
-          </>
+          </div>
         )}
       </main>
 
@@ -204,9 +295,35 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="features" className="how">
+        <h2>Built to avoid guessing</h2>
+        <div>
+          <article className="card"><span className="icon" aria-hidden="true">❝</span><h3>Proof for every point</h3><p>Quotes are checked against your client&apos;s message.</p></article>
+          <article className="card"><span className="icon" aria-hidden="true">⚠</span><h3>Conflicts flagged</h3><p>Statements that clash are shown before work starts.</p></article>
+          <article className="card"><span className="icon" aria-hidden="true">?</span><h3>Questions that unblock</h3><p>Ask your client about the open decisions first.</p></article>
+        </div>
+      </section>
+
+      <article className="story">
+        <h2>Why vague requests cause rework</h2>
+        <p>A client writes &quot;build me a website quickly&quot;. The builder pictures three pages in two weeks. The client pictures ten pages in three days.</p>
+        <p>Neither is wrong, because neither was said. Asking first is cheaper than building twice.</p>
+      </article>
+
       <footer>
-        <span>Team VELTRIX: Abhinav Yadav, Khushi Jaiswal, Vicky Chidar</span>
-        <a href="https://github.com/Khushijaiswal-hub/Briefready">GitHub</a>
+        <div className="foot-cta">
+          <h2>Got a messy message from a client?</h2>
+          <a className="cta" href="#tool">Turn it into a brief</a>
+        </div>
+        <div className="team">
+          <div><b>Abhinav Yadav</b><span>Backend and AI</span></div>
+          <div><b>Khushi Jaiswal</b><span>Frontend</span></div>
+          <div><b>Vicky Chidar</b><span>Testing and documentation</span></div>
+        </div>
+        <div className="foot-end">
+          <span>BriefReady by Team VELTRIX</span>
+          <a href="https://github.com/Khushijaiswal-hub/Briefready">View the code on GitHub</a>
+        </div>
       </footer>
     </div>
   );
@@ -255,4 +372,118 @@ body { margin: 0; background: #F6F0EC; }
 .br .how article:nth-child(3) { background: #EFDFB8; }
 .br h3 { font-size: 18px; margin: 0; }
 .br footer { font-size: 14px; }
+html { scroll-behavior: smooth; }
+.br nav { position: sticky; top: 0; z-index: 5; }
+.br header { text-align: left; }
+.br .hero { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: center; }
+.br .hero h1 { font-size: clamp(40px, 5.5vw, 62px); margin-left: 0; }
+.br .cta { display: inline-block; margin: 24px 0 0; padding: 14px 28px; border-radius: 999px; background: #E6CF9C; color: #2E2233; font-weight: 700; }
+.br a.cta:hover { color: #2E2233; background: #F1DFB6; }
+.br .demo { background: #FFFCFA; color: #2E2233; border-radius: 28px 28px 28px 6px; padding: 24px; transform: rotate(1.5deg); }
+.br blockquote { margin: 0 0 16px; font: italic 22px/1.5 Fraunces, Georgia, serif; }
+.br .demo span { display: inline-block; margin: 4px; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.br .demo .confirmed, .br .summary .confirmed { background: #D5E1CD; }
+.br .demo .unclear, .br .summary .unclear { background: #EFDFB8; }
+.br .demo .missing, .br .summary .missing { background: #EBCBCD; }
+.br main, .br section { scroll-margin-top: 90px; }
+.br .results { scroll-margin-top: 80px; }
+.br .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+.br .summary div { border-radius: 20px; padding: 16px; text-align: center; font-weight: 600; }
+.br .summary b { display: block; font: 500 40px Fraunces, Georgia, serif; }
+.br .loading { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 32px; font-weight: 600; }
+.br .loading i { width: 10px; height: 10px; border-radius: 50%; background: #5B3E55; animation: hop .9s infinite alternate; }
+.br .loading i:nth-child(2) { animation-delay: .2s; }
+.br .loading i:nth-child(3) { animation-delay: .4s; }
+@keyframes hop { to { transform: translateY(-9px); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .br .loading i { animation: none; } html { scroll-behavior: auto; } }
+.br .task { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.br .task input[type="checkbox"] { width: 22px; height: 22px; accent-color: #2E2233; }
+.br .task input:not([type]) { flex: 1; min-width: 0; font: inherit; padding: 10px 14px; border: 1px solid #E4D8DF; border-radius: 12px; }
+.br .task input.done { text-decoration: line-through; opacity: .6; }
+.br .story { max-width: 680px; margin: 0 auto; padding: 0 24px 72px; font-size: 18px; line-height: 1.8; }
+.br .story h2 { font-size: 36px; line-height: 1.25; }
+.br .samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.br .samples span { font-size: 14px; font-weight: 700; }
+.br .samples button { min-height: 36px; padding: 0 16px; background: #EFE4F0; border-color: #EFE4F0; }
+.br .samples small { margin-left: auto; }
+.br footer { display: block; padding: 64px 24px 28px; border-radius: 40px 40px 0 0; background: radial-gradient(circle at 80% 10%, #5B3E55 0, transparent 40%), #2E2233; }
+.br .foot-cta { text-align: center; }
+.br .foot-cta h2 { font-size: clamp(28px, 4vw, 44px); margin: 0; }
+.br .team { max-width: 900px; margin: 48px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; text-align: center; color: #2E2233; }
+.br .team div { padding: 26px 16px; background: #D5E1CD; border-radius: 60px 60px 16px 16px; }
+.br .team div:nth-child(2) { background: #EBCBCD; border-radius: 50px 8px; }
+.br .team div:nth-child(3) { background: #EFDFB8; border-radius: 16px 16px 60px 60px; }
+.br .team b { display: block; font: 500 22px Fraunces, Georgia, serif; }
+.br .foot-end { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid #5B4A61; padding-top: 20px; color: #D9CAD8; }
+.br .foot-end a { margin: 0; text-decoration: underline; }
+.br { overflow-x: clip; }
+.br header { position: relative; overflow: hidden; }
+.br header::before, .br header::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(230,207,156,.25); pointer-events: none; }
+.br header::before { width: 340px; height: 340px; top: -140px; right: -80px; }
+.br header::after { width: 220px; height: 220px; bottom: -110px; left: -60px; background: rgba(230,207,156,.07); }
+.br .hero { position: relative; }
+.br .icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 14px; background: #2E2233; color: #E6CF9C; font-size: 22px; }
+.br .how article { color: #2E2233; }
+.br .ready { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 24px 0 0; }
+.br .ready strong { font: 500 28px Fraunces, Georgia, serif; }
+.br progress { width: 100%; height: 12px; accent-color: #7D9270; }
+.br .notice.conflict { background: #EBCBCD; color: #5A1620; border-left: 6px solid #9C2F3B; font-size: 17px; }
+.br button.theme { margin-left: 20px; min-height: 36px; padding: 0 14px; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .br .how article, .br .story, .br .team div { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(32px); } }
+.br.dark { background: #19131D; color: #F1E9EF; }
+.br.dark textarea, .br.dark .card, .br.dark .task input:not([type]) { background: #2A2130; color: #F1E9EF; border-color: #4A3B52; }
+.br.dark main > label { color: #F6F0EC; }
+.br.dark small { color: #C5B4C4; }
+.br.dark .card.confirmed, .br.dark .how article:nth-child(2) { background: #D5E1CD; color: #2E2233; }
+.br.dark .card.unclear, .br.dark .how article:nth-child(3) { background: #EFDFB8; color: #2E2233; }
+.br.dark .card.missing { background: #EBCBCD; color: #2E2233; }
+.br.dark .how article:nth-child(1) { background: #DDD3EA; }
+.br.dark .card.confirmed small, .br.dark .card.unclear small, .br.dark .card.missing small { color: #5F5063; }
+.br.dark .summary { color: #2E2233; }
+.br.dark button.primary { background: #E6CF9C; border-color: #E6CF9C; color: #2E2233; }
+.br.dark .samples button { color: #2E2233; }
+@media (max-width: 640px) {
+  .br nav { position: static; padding: 14px 16px; }
+  .br nav a { margin: 0 12px 0 0; font-size: 14px; }
+  .br button.theme { margin-left: 0; }
+  .br header { padding: 32px 16px 110px; }
+  .br .hero, .br .split { grid-template-columns: 1fr; gap: 20px; }
+  .br .demo { transform: none; }
+  .br main, .br .how, .br .story { padding-left: 14px; padding-right: 14px; }
+  .br .card { padding: 16px; border-radius: 18px; }
+  .br .summary { gap: 8px; }
+  .br .summary div { padding: 10px 4px; font-size: 13px; }
+  .br .summary b { font-size: 30px; }
+  .br .actions button, .br .tabs button { flex: 1; padding: 0 10px; }
+  .br button.point { flex-wrap: wrap; }
+  .br .samples small { width: 100%; }
+}
+.br main { position: relative; z-index: 1; }
+.br.dark { background: radial-gradient(circle at 10% 30%, rgba(125,86,140,.22), transparent 35%), radial-gradient(circle at 90% 70%, rgba(110,130,96,.16), transparent 35%), #120E17; }
+.br.dark .card, .br.dark .how article:nth-child(n), .br.dark .summary div { --accent: #B6A3D6; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 16%, #1D1724), #1D1724 70%); color: #F4EEF3; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.br.dark .card.confirmed, .br.dark .how article:nth-child(2), .br.dark .summary .confirmed { --accent: #A9C796; }
+.br.dark .card.unclear, .br.dark .how article:nth-child(3), .br.dark .summary .unclear { --accent: #E3C47E; }
+.br.dark .card.missing, .br.dark .summary .missing { --accent: #E09AA4; }
+.br.dark .card h2, .br.dark .summary b, .br.dark .how article h3 { color: var(--accent, #F4EEF3); }
+.br.dark .card small { color: #BFB0C0; }
+.br.dark button.point { background: rgba(255,255,255,.07); color: #F4EEF3; }
+.br.dark .icon { background: var(--accent); color: #1D1724; }
+.br.dark button:not(.primary):not(.point), .br.dark .samples button { background: #241D2C; border-color: #514260; color: #F4EEF3; }
+.br.dark .notice { background: #2A2133; color: #F4EEF3; }
+.br.dark .notice.conflict { background: #3A1C24; color: #FFD9DD; border-color: #E09AA4; }
+.br footer { padding: 32px 24px 18px; margin: 0; border-radius: 28px 28px 0 0; }
+.br .foot-cta h2 { font-size: 24px; }
+.br .foot-cta .cta { margin-top: 12px; padding: 9px 20px; font-size: 14px; }
+.br .team { margin: 22px auto; gap: 12px; max-width: 720px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.br .team div { padding: 12px; font-size: 13px; }
+.br .team div:nth-child(1) { border-radius: 30px 30px 12px 12px; }
+.br .team div:nth-child(2) { border-radius: 28px 6px; }
+.br .team div:nth-child(3) { border-radius: 12px 12px 30px 30px; }
+.br .team b { font-size: 17px; }
+.br .foot-end { padding-top: 12px; font-size: 13px; }
 `;
