@@ -7,9 +7,9 @@ const EXAMPLE =
   "I need a modern website for my bakery with a menu page and a contact form. I'll send the photos. Need it ASAP.";
 
 const EXAMPLES = [
-  { name: "Bakery site", text: EXAMPLE },
-  { name: "Gym with a conflict", text: "I want a one-page site for my gym with separate About and Contact pages. No login. Make it simple, within 2 weeks." },
-  { name: "Very vague", text: "Make me something cool for my business, soon." },
+  { name: "Bakery site", shows: "Shows: vague words", text: EXAMPLE },
+  { name: "Gym with a conflict", shows: "Shows: conflicting needs", text: "I want a one-page site for my gym with separate About and Contact pages. No login. Make it simple, within 2 weeks." },
+  { name: "Very vague", shows: "Shows: missing details", text: "Make me something cool for my business, soon." },
 ];
 
 type Label = "confirmed" | "unclear" | "missing";
@@ -176,12 +176,18 @@ export default function Home() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste the message here"
         />
-        <div className="samples">
-          <span>Try one:</span>
-          {EXAMPLES.map((e) => (
-            <button key={e.name} onClick={() => setText(e.text)}>{e.name}</button>
-          ))}
-          <small>{text.length} / 5000</small>
+        <small className="count">{text.length} / 5000</small>
+        <div className="inbox">
+          <p>No client message yet? Open a sample to see how a review works.</p>
+          <div>
+            {EXAMPLES.map((e) => (
+              <button key={e.name} className={text === e.text ? "msg on" : "msg"} onClick={() => setText(e.text)}>
+                <b>{e.name}</b>
+                <span>&quot;{e.text}&quot;</span>
+                <em>{e.shows}</em>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="actions">
           <button onClick={() => { setText(""); setResult(null); setError(""); }}>Clear</button>
@@ -339,7 +345,7 @@ export default function Home() {
           </div>
         </div>
         <div className="base">
-          <span>© 2026 Team VELTRIX</span>
+          <span className="motto">✦ Ask first. <b>Build once.</b></span>
           <a href="#top">Back to top ↑</a>
         </div>
       </footer>
@@ -504,4 +510,31 @@ html { scroll-behavior: smooth; }
   .br .links, .br .side { justify-content: center; }
   .br header { margin-top: 0; padding-top: 32px; }
 }
+.br .count { display: block; text-align: right; margin-top: 6px; }
+.br .inbox { margin-top: 8px; }
+.br .inbox > p { margin: 0 0 10px; font-weight: 700; font-size: 14px; }
+.br .inbox > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.br button.msg { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: auto; padding: 14px 16px; text-align: left; border-radius: 18px 18px 18px 4px; }
+.br .msg span { font-weight: 400; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.br .msg em { font-style: normal; font-size: 12px; opacity: .7; }
+.br button.msg.on { border: 2px solid #A9824C; }
+@media (hover: hover) and (min-width: 761px) {
+  .br nav.bar { display: flex; justify-content: center; width: max-content; margin: 0 auto; padding: 8px 26px; gap: 0; }
+  .br nav.bar .links, .br nav.bar .side { flex-wrap: nowrap; white-space: nowrap; max-width: 0; opacity: 0; overflow: hidden; visibility: hidden; transition: max-width .45s, opacity .3s, visibility .45s, margin .45s; }
+  .br nav.bar:hover .links, .br nav.bar:focus-within .links { max-width: 420px; opacity: 1; visibility: visible; margin-right: 28px; }
+  .br nav.bar:hover .side, .br nav.bar:focus-within .side { max-width: 320px; opacity: 1; visibility: visible; margin-left: 28px; }
+}
+.br .how > div { counter-reset: step; }
+.br .how article { position: relative; border-radius: 4px 40px 4px 40px; }
+.br #features article { border-radius: 999px 999px 24px 24px; text-align: center; padding-top: 32px; }
+.br #features .icon { margin: 0 auto 14px; border-radius: 50%; }
+.br footer.site { padding: 24px 6vw 12px; }
+.br .cols { gap: 20px; font-size: 13px; }
+.br .cols h4 { margin-bottom: 8px; font-size: 16px; }
+.br .cols p, .br .cols a { margin-bottom: 5px; line-height: 1.45; }
+.br .cols .brand { font-size: 26px; }
+.br .cols i { width: 28px; height: 28px; margin-top: 2px; }
+.br .base { margin-top: 14px; padding-top: 10px; align-items: center; }
+.br .motto { font: 700 22px "Dancing Script", cursive; color: #F6F0EC; }
+.br .motto b { color: #E6CF9C; }
 `;
