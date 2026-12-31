@@ -346,7 +346,7 @@ export default function Home() {
         </div>
         <div className="base">
           <span className="motto">✦ Ask first. <b>Build once.</b></span>
-          <a href="#top">Back to top ↑</a>
+          <a className="totop" href="#top">Back to top <span aria-hidden="true">↑</span></a>
         </div>
       </footer>
     </div>
@@ -510,6 +510,12 @@ html { scroll-behavior: smooth; }
   .br .links, .br .side { justify-content: center; }
   .br header { margin-top: 0; padding-top: 32px; }
 }
+  .br footer.site { border-top: 0; border-radius: 40px 40px 0 0; }
+.br .side { gap: 20px; }
+.br .base a.totop { display: inline-flex; align-items: center; gap: 10px; padding: 6px 6px 6px 18px; border-radius: 999px; border: 1px solid #E6CF9C; color: #F6F0EC; font-weight: 700; transition: background .25s, color .25s, transform .25s; }
+.br .totop span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #E6CF9C; color: #2E2233; }
+.br .base a.totop:hover { background: #E6CF9C; color: #2E2233; transform: translateY(-3px); }
+.br .totop:hover span { background: #2E2233; color: #E6CF9C; }
 .br .count { display: block; text-align: right; margin-top: 6px; }
 .br .inbox { margin-top: 8px; }
 .br .inbox > p { margin: 0 0 10px; font-weight: 700; font-size: 14px; }
