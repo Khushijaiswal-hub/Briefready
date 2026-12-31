@@ -6,7 +6,6 @@
 
 **Live demo:**  https://briefready-pi-ten.vercel.app
 **Repository:** https://github.com/NavZenNova/Briefready
-Project:**      PDF	VELTRIX_BriefReady_Round2.pdf 
 
 ---
 
