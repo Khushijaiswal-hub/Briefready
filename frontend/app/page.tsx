@@ -334,7 +334,7 @@ export default function Home() {
           <div>
             <h4>Team VELTRIX</h4>
             <p><i>AY</i>Abhinav Yadav<br /><small>Backend and AI</small></p>
-            <p><i>KJ</i>Khushi Jaiswal<br /><small>Frontend</small></p>
+            <p><i>KJ</i>Khushi Jaiswal<br /><small>Frontend and Deployment </small></p>
             <p><i>VC</i>Vicky Chidar<br /><small>Testing and documents</small></p>
           </div>
           <div>
@@ -516,6 +516,16 @@ html { scroll-behavior: smooth; }
 .br .totop span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #E6CF9C; color: #2E2233; }
 .br .base a.totop:hover { background: #E6CF9C; color: #2E2233; transform: translateY(-3px); }
 .br .totop:hover span { background: #2E2233; color: #E6CF9C; }
+.br .card:has(.tabs) { border-top: 6px solid #5B3E55; padding: 24px; }
+.br .tabs { display: flex; gap: 4px; margin: 0 0 16px; padding: 6px; border-radius: 999px; background: #EFE4F0; }
+.br .tabs button { flex: 1; min-width: 0; padding: 0 8px; border: 0; background: transparent; color: #2E2233; }
+.br .tabs button.primary { background: #2E2233; color: #F6F0EC; box-shadow: 0 8px 18px -8px rgba(46,34,51,.6); }
+.br .card:has(.tabs) textarea { min-height: 340px; line-height: 32px; border-left: 4px solid #E6CF9C; box-shadow: none; background: repeating-linear-gradient(transparent 0 31px, rgba(91,62,85,.09) 31px 32px) local, #FFFCFA; }
+.br .task { padding: 8px 12px; border-radius: 16px; background: #D5E1CD; color: #2E2233; }
+.br.dark .tabs { background: #2A2133; }
+.br.dark .tabs button:not(.primary) { background: transparent; color: #F4EEF3; }
+.br.dark .tabs button.primary { background: #E6CF9C; color: #2E2233; }
+.br.dark .card:has(.tabs) textarea { background: #1D1724; color: #F4EEF3; }
 .br .count { display: block; text-align: right; margin-top: 6px; }
 .br .inbox { margin-top: 8px; }
 .br .inbox > p { margin: 0 0 10px; font-weight: 700; font-size: 14px; }
