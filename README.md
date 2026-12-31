@@ -4,8 +4,9 @@
 
 **Team VELTRIX** | Hackathon Round 2 submission
 
-**Live demo:** PASTE-LIVE-LINK-HERE
-**Repository:** https://github.com/Khushijaiswal-hub/Briefready
+**Live demo:**  https://briefready-pi-ten.vercel.app
+**Repository:** https://github.com/NavZenNova/Briefready
+Project:**      PDF	VELTRIX_BriefReady_Round2.pdf 
 
 ---
 
